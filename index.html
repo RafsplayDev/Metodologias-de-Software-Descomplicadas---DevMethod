@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevMethod — Metodologias de Desenvolvimento</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #191d24;
+    --border: #252a34;
+    --neon: #00f5c4;
+    --neon2: #ff6b35;
+    --neon3: #a78bfa;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: .4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(10,12,16,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .9rem;
+    color: var(--neon);
+    letter-spacing: .05em;
+  }
+
+  .nav-logo span { color: var(--muted); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: .82rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color .2s;
+    letter-spacing: .08em;
+  }
+
+  .nav-links a:hover { color: var(--neon); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,196,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,196,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+  }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--neon);
+    letter-spacing: .2em;
+    border: 1px solid rgba(0,245,196,.3);
+    padding: .35rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    animation: fadeUp .6s ease both;
+  }
+
+  .hero-title {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    animation: fadeUp .6s .15s ease both;
+  }
+
+  .hero-title .accent { color: var(--neon); }
+  .hero-title .accent2 { color: var(--neon2); }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    animation: fadeUp .6s .3s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+    animation: fadeUp .6s .45s ease both;
+  }
+
+  .btn {
+    padding: .75rem 1.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .85rem;
+    letter-spacing: .08em;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--neon);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 0 24px rgba(0,245,196,.4);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 5rem;
+    animation: fadeUp .6s .6s ease both;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--neon);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-top: .25rem;
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    padding: 5rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    color: var(--neon2);
+    letter-spacing: .2em;
+    margin-bottom: .75rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .section-desc {
+    margin-top: .75rem;
+    color: var(--muted);
+    max-width: 480px;
+    margin-inline: auto;
+    line-height: 1.7;
+    font-size: .95rem;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── TIMELINE (Cascata) ── */
+  #cascata { background: var(--surface); }
+
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 32px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--neon), transparent);
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 2rem;
+    padding: 1.5rem 1.5rem 1.5rem 0;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all .5s ease;
+    position: relative;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 2px solid var(--neon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    color: var(--neon);
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-align: center;
+    line-height: 1.3;
+    box-shadow: 0 0 16px rgba(0,245,196,.15);
+  }
+
+  .timeline-content {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    flex: 1;
+    transition: border-color .2s;
+  }
+
+  .timeline-content:hover {
+    border-color: rgba(0,245,196,.4);
+  }
+
+  .timeline-content h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: .5rem;
+    color: var(--neon);
+  }
+
+  .timeline-content p {
+    font-size: .88rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── AGIL GRID ── */
+  #agil { background: var(--bg); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    transition: all .3s;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .5s ease, transform .5s ease, border-color .3s, box-shadow .3s;
+  }
+
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--neon));
+  }
+
+  .card:hover {
+    border-color: var(--card-accent, var(--neon));
+    box-shadow: 0 0 30px rgba(0,245,196,.08);
+    transform: translateY(-3px);
+  }
+
+  .card.visible:hover {
+    transform: translateY(-3px);
+  }
+
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem;
+    letter-spacing: .15em;
+    color: var(--card-accent, var(--neon));
+    margin-bottom: .5rem;
+    opacity: .8;
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: .75rem;
+  }
+
+  .card p {
+    font-size: .87rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── SCRUM BOARD ── */
+  #scrum { background: var(--surface); }
+
+  .scrum-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .scrum-visual {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .scrum-board-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--neon);
+    letter-spacing: .15em;
+    margin-bottom: 1rem;
+  }
+
+  .board-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+  }
+
+  .board-col h4 {
+    font-size: .75rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-bottom: .75rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .board-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .6rem .75rem;
+    font-size: .75rem;
+    color: var(--text);
+    margin-bottom: .5rem;
+    border-left: 3px solid var(--neon3);
+    line-height: 1.4;
+  }
+
+  .board-card.doing { border-left-color: var(--neon2); }
+  .board-card.done { border-left-color: var(--correct); opacity: .7; }
+
+  .sprint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: rgba(0,245,196,.1);
+    border: 1px solid rgba(0,245,196,.25);
+    border-radius: 4px;
+    padding: .35rem .75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--neon);
+    margin-bottom: 1rem;
+  }
+
+  .roles-list {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .role-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .role-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+
+  .role-info h4 {
+    font-size: .9rem;
+    font-weight: 700;
+    margin-bottom: .25rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--neon3);
+  }
+
+  .role-info p {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── COMPARE TABLE ── */
+  #comparativo { background: var(--bg); }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+
+  .compare-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .compare-header {
+    padding: 1.25rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .compare-header .subtitle {
+    font-size: .75rem;
+    color: var(--muted);
+    margin-top: .25rem;
+  }
+
+  .compare-body {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .compare-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid rgba(37,42,52,.5);
+    font-size: .83rem;
+  }
+
+  .compare-row:last-child { border-bottom: none; }
+
+  .tag-pro {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .65rem;
+    padding: .2rem .4rem;
+    border-radius: 2px;
+    letter-spacing: .05em;
+  }
+
+  .tag-pro.plus { background: rgba(34,197,94,.15); color: var(--correct); }
+  .tag-pro.minus { background: rgba(239,68,68,.12); color: var(--wrong); }
+  .tag-pro.info { background: rgba(167,139,250,.12); color: var(--neon3); }
+
+  /* ── CEREMONIES ── */
+  #ceremonias { background: var(--surface); }
+
+  .ceremonies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .ceremony-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all .3s;
+    opacity: 0;
+    transform: scale(.95);
+    transition: opacity .4s ease, transform .4s ease, border-color .3s;
+  }
+
+  .ceremony-card.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ceremony-card:hover {
+    border-color: var(--neon3);
+    transform: scale(1.02);
+  }
+
+  .ceremony-card.visible:hover {
+    transform: scale(1.02);
+  }
+
+  .ceremony-emoji { font-size: 2rem; margin-bottom: .75rem; }
+
+  .ceremony-card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .9rem;
+    color: var(--neon3);
+    margin-bottom: .5rem;
+  }
+
+  .ceremony-card p {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .ceremony-time {
+    margin-top: .75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    color: var(--neon2);
+    letter-spacing: .05em;
+  }
+
+  /* ── QUIZ ── */
+  #quiz { background: var(--bg); }
+
+  .quiz-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .quiz-progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--neon3));
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+
+  .quiz-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .quiz-score-badge {
+    color: var(--neon);
+    font-weight: 700;
+  }
+
+  .quiz-question {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-question h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 1.75rem;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .quiz-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    font-size: .9rem;
+    color: var(--text);
+    text-align: left;
+    transition: all .2s;
+    font-family: 'Syne', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--neon3);
+    background: rgba(167,139,250,.08);
+  }
+
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-option.correct {
+    border-color: var(--correct);
+    background: rgba(34,197,94,.1);
+    color: var(--correct);
+  }
+
+  .quiz-option.wrong {
+    border-color: var(--wrong);
+    background: rgba(239,68,68,.08);
+    color: var(--wrong);
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    flex-shrink: 0;
+  }
+
+  .quiz-feedback {
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    font-size: .88rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+  .quiz-feedback.wrong-fb { background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .quiz-result {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: none;
+  }
+
+  .quiz-result.show { display: block; }
+
+  .result-score {
+    font-size: 5rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--neon);
+    line-height: 1;
+    margin-bottom: .5rem;
+  }
+
+  .result-label {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: .5rem;
+  }
+
+  .result-sub {
+    color: var(--muted);
+    font-size: .9rem;
+    margin-bottom: 2rem;
+  }
+
+  .result-stars { font-size: 2rem; margin-bottom: 1.5rem; }
+
+  /* ── CHALLENGE ── */
+  #desafio { background: var(--surface); }
+
+  .challenge-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .challenge-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    border-left: 4px solid var(--neon2);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+
+  .challenge-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .challenge-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--neon2);
+    letter-spacing: .15em;
+    margin-bottom: .75rem;
+  }
+
+  .challenge-item h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: .75rem;
+  }
+
+  .challenge-item p {
+    font-size: .85rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .challenge-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .25rem .6rem;
+    background: rgba(255,107,53,.1);
+    border: 1px solid rgba(255,107,53,.3);
+    border-radius: 3px;
+    font-size: .72rem;
+    color: var(--neon2);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .05em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--neon); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 12px rgba(0,245,196,.3); }
+    50% { box-shadow: 0 0 24px rgba(0,245,196,.6); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .scrum-layout { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-stats { gap: 1.5rem; }
+    .hero-cta { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">dev<span>.</span>method<span>()</span></div>
+  <ul class="nav-links">
+    <li><a href="#cascata">Cascata</a></li>
+    <li><a href="#agil">Ágil</a></li>
+    <li><a href="#scrum">Scrum</a></li>
+    <li><a href="#ceremonias">Cerimônias</a></li>
+    <li><a href="#comparativo">Comparar</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-tag">// DESENVOLVIMENTO DE SISTEMAS · TDS · SENAC</div>
+  <h1 class="hero-title">
+    Metodologias<br>
+    de <span class="accent">Software</span><br>
+    <span class="accent2">Descomplicadas</span>
+  </h1>
+  <p class="hero-sub">
+    Cascata, Scrum, Kanban — entenda cada abordagem com exemplos visuais, 
+    compare quando usar cada uma, e teste seu conhecimento.
+  </p>
+  <div class="hero-cta">
+    <a href="#cascata" class="btn btn-primary">Começar a estudar</a>
+    <a href="#quiz" class="btn btn-ghost">Ir para o quiz →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Metodologias</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Cerimônias Scrum</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Perguntas no Quiz</div>
+    </div>
+  </div>
+</section>
+
+<!-- CASCATA -->
+<section id="cascata">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// METODOLOGIA TRADICIONAL</div>
+      <h2 class="section-title">Modelo Cascata</h2>
+      <p class="section-desc">Etapas sequenciais — você só avança quando a fase anterior está 100% concluída.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">01<br>REQ</div>
+        <div class="timeline-content">
+          <h3>Levantamento de Requisitos</h3>
+          <p>A equipe define, junto ao cliente, as expectativas e monta o escopo do projeto. Inclui requisitos funcionais (o que o sistema faz) e não funcionais (como ele deve se comportar). É crucial não apenas listar o que está dentro do escopo, mas também o que <strong>não</strong> está.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">02<br>PROJ</div>
+        <div class="timeline-content">
+          <h3>Projeto</h3>
+          <p>Com os requisitos em mãos, você planeja: cronograma, escopo escrito, estimativas por etapa, montagem do time, e modelagem da arquitetura e protótipos. É o "mapa" do desenvolvimento — principal comunicação com o cliente.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">03<br>IMPL</div>
+        <div class="timeline-content">
+          <h3>Implementação</h3>
+          <p>A fase de desenvolvimento em si. A duração depende diretamente do tamanho do time e do conhecimento técnico da equipe. Todo o código é escrito aqui, baseado nas atividades planejadas.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">04<br>TEST</div>
+        <div class="timeline-content">
+          <h3>Realização de Testes</h3>
+          <p>Com o código pronto, a equipe valida o software. Quaisquer falhas encontradas devem ser corrigidas antes de avançar. É a etapa de garantia de qualidade.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">05<br>MAN</div>
+        <div class="timeline-content">
+          <h3>Manutenção do Sistema</h3>
+          <p>Implantação para o cliente e suporte contínuo. No cascata, <strong>não há espaço para novos requisitos no escopo</strong> — qualquer nova demanda exige reiniciar o modelo. A manutenção aqui significa suportar o que já foi entregue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÁGIL -->
+<section id="agil">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// METODOLOGIAS ÁGEIS</div>
+      <h2 class="section-title">Por que Ágil?</h2>
+      <p class="section-desc">O mercado muda rápido. As metodologias ágeis nasceram para reagir a mudanças, não lutar contra elas.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" style="--card-accent: var(--neon)">
+        <div class="card-tag">// PROBLEMA DO CASCATA</div>
+        <div class="card-icon">⚠️</div>
+        <h3>O Risco de Entregar Tudo de Uma Vez</h3>
+        <p>Se o desenvolvimento leva 1 ano e um requisito foi mal compreendido, o erro só aparece na entrega. Tudo que depende desse requisito precisa ser refeito — custoso e demorado.</p>
+      </div>
+      <div class="card" style="--card-accent: var(--neon2)">
+        <div class="card-tag">// SOLUÇÃO ÁGIL</div>
+        <div class="card-icon">🔄</div>
+        <h3>Incrementos: Pequenas Entregas Contínuas</h3>
+        <p>Em vez de uma entrega gigante no final, o ágil trabalha com <strong>incrementos</strong> — pequenas evoluções entregues ao cliente. Isso permite avaliar se o projeto está na direção certa e corrigir o rumo a tempo.</p>
+      </div>
+      <div class="card" style="--card-accent: var(--neon3)">
+        <div class="card-tag">// FILOSOFIA</div>
+        <div class="card-icon">🎯</div>
+        <h3>Não existe "Bala de Prata"</h3>
+        <p>Nem cascata nem ágil são perfeitos para todos os cenários. A chave é conhecer as duas abordagens, seus pontos fortes e fracos, e saber quando aplicar cada uma.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCRUM -->
+<section id="scrum">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// FRAMEWORK ÁGIL</div>
+      <h2 class="section-title">Scrum</h2>
+      <p class="section-desc">A metodologia ágil mais utilizada no mercado. Baseada em sprints, papéis e cerimônias bem definidas.</p>
+    </div>
+
+    <div class="scrum-layout">
+      <!-- Board visual -->
+      <div>
+        <div class="scrum-visual">
+          <div class="scrum-board-title">// EXEMPLO DE BOARD SCRUM</div>
+          <div class="sprint-badge">⚡ Sprint 3 — Módulo de Autenticação</div>
+          <div class="board-cols">
+            <div class="board-col">
+              <h4>TODO</h4>
+              <div class="board-card">Página de recuperação de senha</div>
+              <div class="board-card">Testes de integração OAuth</div>
+            </div>
+            <div class="board-col">
+              <h4>DOING</h4>
+              <div class="board-card doing">Login com Google SSO</div>
+              <div class="board-card doing">Validação de formulário</div>
+            </div>
+            <div class="board-col">
+              <h4>DONE</h4>
+              <div class="board-card done">Tela de login</div>
+              <div class="board-card done">Cadastro de usuário</div>
+              <div class="board-card done">Hash de senhas</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; background: var(--bg); border: 1px solid var(--border); border-radius:10px; padding:1.25rem;">
+          <div class="scrum-board-title">// ARTEFATOS DO SCRUM</div>
+          <div style="display:flex; flex-direction:column; gap:.75rem; margin-top:.5rem;">
+            <div style="display:flex; gap:.75rem; align-items:center; font-size:.85rem;">
+              <span style="color:var(--neon); font-family:'JetBrains Mono',monospace; font-size:.75rem; min-width:120px;">Product Backlog</span>
+              <span style="color:var(--muted);">Lista total de tarefas ordenada por prioridade, gerenciada pelo PO.</span>
+            </div>
+            <div style="display:flex; gap:.75rem; align-items:center; font-size:.85rem;">
+              <span style="color:var(--neon2); font-family:'JetBrains Mono',monospace; font-size:.75rem; min-width:120px;">Sprint Backlog</span>
+              <span style="color:var(--muted);">Subconjunto do Product Backlog selecionado para a sprint atual.</span>
+            </div>
+            <div style="display:flex; gap:.75rem; align-items:center; font-size:.85rem;">
+              <span style="color:var(--neon3); font-family:'JetBrains Mono',monospace; font-size:.75rem; min-width:120px;">Milestone</span>
+              <span style="color:var(--muted);">Agrupamento de atividades similares (por módulo ou entrega).</span>
+            </div>
+            <div style="display:flex; gap:.75rem; align-items:center; font-size:.85rem;">
+              <span style="color:var(--correct); font-family:'JetBrains Mono',monospace; font-size:.75rem; min-width:120px;">User Story</span>
+              <span style="color:var(--muted);">Descrição de funcionalidade: "Eu, como X, quero Y, de modo que Z."</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roles -->
+      <div>
+        <div style="margin-bottom:1rem; font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--neon); letter-spacing:.15em;">// PAPÉIS DO SCRUM</div>
+        <div class="roles-list">
+          <div class="role-item">
+            <div class="role-icon">🧭</div>
+            <div class="role-info">
+              <h4>Scrum Master</h4>
+              <p>Líder da equipe scrum. Resolve bloqueios, defende o projeto e orienta o time. Precisa de boas habilidades comunicativas e conhecimento profundo do scrum. Pode atuar como gerente de projetos ou coach.</p>
+            </div>
+          </div>
+          <div class="role-item">
+            <div class="role-icon">👑</div>
+            <div class="role-info">
+              <h4>Product Owner (PO)</h4>
+              <p>O "dono do produto". Gerencia o Product Backlog, define prioridades, valida entregas e aprova atividades. Não precisa saber programar, mas deve conhecer o projeto, os stakeholders e os usuários.</p>
+            </div>
+          </div>
+          <div class="role-item">
+            <div class="role-icon">⚙️</div>
+            <div class="role-info">
+              <h4>Time de Desenvolvimento</h4>
+              <p>Devs, designers, testers — quem executa o projeto no dia a dia. Seguem os processos scrum e participam de todas as cerimônias.</p>
+            </div>
+          </div>
+          <div class="role-item">
+            <div class="role-icon">👥</div>
+            <div class="role-info">
+              <h4>Stakeholders</h4>
+              <p>Pessoas impactadas pelo projeto — geralmente os principais usuários ou mantenedores. Participam das sprint reviews para dar feedback.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERIMÔNIAS -->
+<section id="ceremonias">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// RITUAIS DO SCRUM</div>
+      <h2 class="section-title">Cerimônias</h2>
+      <p class="section-desc">As reuniões estruturadas que fazem o scrum funcionar — cada uma com propósito e tempo definidos.</p>
+    </div>
+    <div class="ceremonies-grid">
+      <div class="ceremony-card">
+        <div class="ceremony-emoji">📋</div>
+        <h3>Planning</h3>
+        <p>Time, SM e PO definem quais atividades entram na sprint e fazem estimativas. O resultado é um sprint backlog + objetivo declarado.</p>
+        <div class="ceremony-time">⏱ 2h por semana de sprint</div>
+      </div>
+      <div class="ceremony-card">
+        <div class="ceremony-emoji">🃏</div>
+        <h3>Planning Poker</h3>
+        <p>Técnica de estimativa colaborativa. Cada membro escolhe uma carta (1,2,3,5,7,10,∞) representando o esforço. Se houver divergência, debate-se até chegar ao consenso.</p>
+        <div class="ceremony-time">⏱ Dentro do Planning</div>
+      </div>
+      <div class="ceremony-card">
+        <div class="ceremony-emoji">☀️</div>
+        <h3>Daily</h3>
+        <p>Reunião diária curta (stand-up). Cada membro responde: "O que fiz ontem?", "O que farei hoje?" e "Tenho algum bloqueio?"</p>
+        <div class="ceremony-time">⏱ 15–30 minutos / dia</div>
+      </div>
+      <div class="ceremony-card">
+        <div class="ceremony-emoji">🎯</div>
+        <h3>Sprint Review</h3>
+        <p>Apresentação dos resultados da sprint ao PO. O time mostra cada entrega, o PO aprova e dá feedback. Verifica-se se o objetivo foi alcançado.</p>
+        <div class="ceremony-time">⏱ Fim de cada sprint</div>
+      </div>
+      <div class="ceremony-card">
+        <div class="ceremony-emoji">🔍</div>
+        <h3>Sprint Retrospective</h3>
+        <p>A equipe analisa a sprint passada: o que foi bem, o que pode melhorar, e define pontos de ação para a próxima sprint. Foco em melhorar o processo.</p>
+        <div class="ceremony-time">⏱ Após a Sprint Review</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVO -->
+<section id="comparativo">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// ANÁLISE COMPARATIVA</div>
+      <h2 class="section-title">Cascata vs Scrum vs Kanban</h2>
+      <p class="section-desc">Quando usar cada abordagem? Compare pontos fortes, fracos e contextos ideais.</p>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="compare-header">
+          <h3 style="color:var(--neon)">Cascata</h3>
+          <div class="subtitle">Waterfall · Tradicional</div>
+        </div>
+        <div class="compare-body">
+          <div class="compare-row"><span class="tag-pro plus">+</span> Simples de entender e gerenciar</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Ótimo para escopo fechado e estável</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Muito material e ferramentas disponíveis</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Menos overhead de reuniões</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Rígido — difícil mudar requisitos</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Erros detectados tarde demais</div>
+          <div class="compare-row"><span class="tag-pro info">✦</span> Ideal para projetos curtos e bem definidos</div>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-header">
+          <h3 style="color:var(--neon2)">Scrum</h3>
+          <div class="subtitle">Ágil · Iterativo · Sprints</div>
+        </div>
+        <div class="compare-body">
+          <div class="compare-row"><span class="tag-pro plus">+</span> Adaptável a mudanças de escopo</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Entregas incrementais e frequentes</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Feedback contínuo do cliente</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Problemas detectados cedo</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Várias cerimônias exigem tempo</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Curva de onboarding maior</div>
+          <div class="compare-row"><span class="tag-pro info">✦</span> Ideal para projetos longos e complexos</div>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-header">
+          <h3 style="color:var(--neon3)">Kanban</h3>
+          <div class="subtitle">Ágil · Fluxo contínuo</div>
+        </div>
+        <div class="compare-body">
+          <div class="compare-row"><span class="tag-pro plus">+</span> Fluxo contínuo sem sprints fixas</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Altamente visual (quadro To Do/Doing/Done)</div>
+          <div class="compare-row"><span class="tag-pro plus">+</span> Flexível — coluna customizáveis</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Exige maior maturidade do time</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Sem sprint review/planning estruturado</div>
+          <div class="compare-row"><span class="tag-pro minus">−</span> Automação de entregas exige conhecimento técnico</div>
+          <div class="compare-row"><span class="tag-pro info">✦</span> Ideal para times experientes e fluxos contínuos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESAFIOS CRIATIVOS -->
+<section id="desafio">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// FIXAÇÃO DE CONTEÚDO</div>
+      <h2 class="section-title">Desafios Criativos</h2>
+      <p class="section-desc">Aplique o que aprendeu! Reflita sobre estes cenários práticos antes de ver o quiz.</p>
+    </div>
+    <div class="challenge-cards">
+      <div class="challenge-item">
+        <div class="challenge-num">DESAFIO_01</div>
+        <h3>Você acabou de ser contratado como PO</h3>
+        <p>O cliente quer um app de delivery com 47 funcionalidades listadas. Como você organiza o Product Backlog? Que critérios usa para definir prioridade? Quais funcionalidades entrariam na primeira sprint?</p>
+        <span class="challenge-tag">Scrum · Product Backlog</span>
+      </div>
+      <div class="challenge-item">
+        <div class="challenge-num">DESAFIO_02</div>
+        <h3>O erro que ninguém viu</h3>
+        <p>Em um projeto cascata de 8 meses, na etapa de testes descobrem que o módulo de pagamento foi desenvolvido sobre um requisito mal compreendido. Mapeie todos os impactos desse erro e proponha como evitá-lo com metodologia ágil.</p>
+        <span class="challenge-tag">Cascata vs Ágil</span>
+      </div>
+      <div class="challenge-item">
+        <div class="challenge-num">DESAFIO_03</div>
+        <h3>Scrum ou Kanban?</h3>
+        <p>Uma startup com 3 desenvolvedores sênior está construindo uma API de integração bancária. Eles já têm os requisitos bem definidos e trabalham bem autonomamente. Qual metodologia você recomendaria e por quê?</p>
+        <span class="challenge-tag">Escolha de Metodologia</span>
+      </div>
+      <div class="challenge-item">
+        <div class="challenge-num">DESAFIO_04</div>
+        <h3>Escreva uma User Story</h3>
+        <p>Um sistema de biblioteca universitária precisa permitir que alunos renovem empréstimos online. Escreva a user story completa com critérios de pronto, critérios de aceite e objetivo. Use o formato: "Eu, como __, quero __, de modo que __."</p>
+        <span class="challenge-tag">User Story</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// TESTE SEU CONHECIMENTO</div>
+      <h2 class="section-title">Quiz</h2>
+      <p class="section-desc">10 perguntas baseadas no conteúdo do PDF. Boa sorte!</p>
+    </div>
+
+    <div class="quiz-wrapper">
+      <div id="quiz-main">
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="quiz-counter">
+          <span id="q-counter">Questão 1 de 10</span>
+          <span class="quiz-score-badge" id="score-display">Pontos: 0</span>
+        </div>
+
+        <div class="quiz-question" id="q-box">
+          <h2 id="q-text"></h2>
+          <div class="quiz-options" id="q-options"></div>
+        </div>
+
+        <div class="quiz-feedback" id="q-feedback"></div>
+
+        <div class="quiz-nav">
+          <div></div>
+          <button class="btn btn-primary" id="next-btn" style="display:none" onclick="nextQuestion()">
+            Próxima →
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="quiz-result">
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-label" id="result-label"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <button class="btn btn-primary" onclick="restartQuiz()">↺ Tentar novamente</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Desenvolvido com base no material <span>Metodologias de Desenvolvimento de Software</span> · Desenvolvimento de Sistemas · Senac TDS</p>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.timeline-item, .card, .compare-card, .ceremony-card, .challenge-item').forEach(el => {
+  observer.observe(el);
+});
+
+// Stagger delay for grid items
+document.querySelectorAll('.cards-grid .card, .compare-grid .compare-card, .ceremonies-grid .ceremony-card, .challenge-cards .challenge-item').forEach((el, i) => {
+  el.style.transitionDelay = `${i * 0.1}s`;
+});
+
+// ── QUIZ ──
+const questions = [
+  {
+    q: "No modelo cascata, o que é obrigatório antes de avançar para a próxima etapa?",
+    opts: ["Aprovar o orçamento da fase seguinte", "Finalizar completamente todas as atividades da etapa atual", "Realizar uma reunião de planning", "O cliente assinar um contrato adicional"],
+    ans: 1,
+    exp: "✅ Correto! O modelo cascata é sequencial: cada etapa precisa ser 100% concluída antes de prosseguir. Por isso o modelo é pouco flexível para mudanças."
+  },
+  {
+    q: "O que caracteriza as metodologias ágeis em relação às tradicionais?",
+    opts: ["Eliminam completamente a necessidade de documentação", "Trabalham com incrementos — pequenas entregas frequentes ao cliente", "Exigem que o escopo seja totalmente definido antes de começar", "Eliminam a fase de testes"],
+    ans: 1,
+    exp: "✅ Exato! O conceito de incrementos é central no ágil: pequenas evoluções permitem validar o caminho e corrigir problemas antes que virem catástrofes."
+  },
+  {
+    q: "Qual é a responsabilidade principal do Product Owner (PO) no Scrum?",
+    opts: ["Escrever código de produção", "Resolver bloqueios técnicos da equipe", "Gerenciar o Product Backlog e definir prioridades", "Conduzir as dailies e retrospectivas"],
+    ans: 2,
+    exp: "✅ Correto! O PO (Product Owner) é o 'dono do produto'. Ele preenche e ordena o Product Backlog, valida entregas e representa os interesses dos stakeholders."
+  },
+  {
+    q: "O Planning Poker tem como objetivo principal:",
+    opts: ["Sortear quem fará cada tarefa", "Estimar o custo financeiro de cada sprint", "Chegar a um consenso sobre o esforço necessário para cada atividade", "Definir a ordem de prioridade do Product Backlog"],
+    ans: 2,
+    exp: "✅ Isso! O Planning Poker usa cartas (1,2,3,5,7,10,∞) para estimar esforço de forma colaborativa e chegar a um consenso. Se há divergências, abre-se discussão."
+  },
+  {
+    q: "Na cerimônia de Daily (stand-up), cada membro do time deve responder 3 perguntas. Qual das opções abaixo NÃO é uma delas?",
+    opts: ["O que eu fiz ontem?", "O que eu vou fazer hoje?", "Qual é a estimativa da próxima sprint?", "Tenho algum bloqueio?"],
+    ans: 2,
+    exp: "✅ Perfeito! As 3 perguntas da daily são: 'O que fiz ontem?', 'O que farei hoje?' e 'Tenho algum bloqueio?'. Estimativas de sprint são discutidas no Planning."
+  },
+  {
+    q: "Qual é a principal diferença entre Sprint Backlog e Product Backlog?",
+    opts: ["O Sprint Backlog é criado pelo cliente; o Product Backlog pelo time", "O Product Backlog é a lista total de tarefas; o Sprint Backlog é o subconjunto selecionado para a sprint atual", "São sinônimos com nomes diferentes", "O Sprint Backlog contém apenas bugs; o Product Backlog contém novas features"],
+    ans: 1,
+    exp: "✅ Correto! Product Backlog = todas as tarefas do projeto, ordenadas por prioridade. Sprint Backlog = as tarefas mais prioritárias selecionadas para aquela sprint específica."
+  },
+  {
+    q: "Uma User Story bem escrita deve responder a 3 perguntas. Qual formato correto representa isso?",
+    opts: ["'Como sistema, preciso de X para fazer Y'", "'Eu, como [ator], quero [ação], de modo que [benefício]'", "'Requisito #X: o sistema deve executar Y com Z performance'", "'Feature: Y. Critério: Z. Responsável: X'"],
+    ans: 1,
+    exp: "✅ Isso! O formato clássico é: 'Eu, como [ator], quero [ação], de modo que [benefício].' As 3 perguntas respondidas: para quem, o quê e por quê."
+  },
+  {
+    q: "No Kanban, o que substitui as sprints do Scrum?",
+    opts: ["Milestones quinzenais obrigatórios", "Um quadro com fluxo contínuo (To Do / Doing / Done)", "Ciclos de 2 semanas sem cerimônias", "O Daily substitui completamente a sprint"],
+    ans: 1,
+    exp: "✅ Exato! O Kanban não trabalha com sprints — usa um quadro de fluxo contínuo. As colunas (To Do, Doing, Done) podem ser customizadas conforme o processo da equipe."
+  },
+  {
+    q: "A Sprint Retrospective (Retro) tem como objetivo principal:",
+    opts: ["Apresentar as entregas da sprint para o Product Owner", "Planejar as atividades da próxima sprint", "O time analisar a sprint passada e identificar melhorias de processo", "Calcular a velocidade do time para sprints futuras"],
+    ans: 2,
+    exp: "✅ Correto! A Retro é sobre melhorar o processo — não o produto. O time discute o que foi bem, o que pode melhorar, e cria pontos de ação para a próxima sprint."
+  },
+  {
+    q: "Segundo o material, quando o Scrum Master desaparece no Kanban, quem assume o papel de auxiliar o time com metodologia ágil?",
+    opts: ["O Product Owner acumula as duas funções", "Um Tech Lead sênior do time", "O Agile Coach", "Não há substituto — o Kanban não tem esse papel"],
+    ans: 2,
+    exp: "✅ Correto! No Kanban, o Scrum Master é substituído pelo Agile Coach — um profissional com bons conhecimentos em metodologias ágeis que auxilia o time a otimizar processos e fazer boas entregas incrementais."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = `Questão ${current + 1} de ${questions.length}`;
+  document.getElementById('score-display').textContent = `Pontos: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current / questions.length) * 100}%`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optionsEl = document.getElementById('q-options');
+  optionsEl.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectOption(i, btn);
+    optionsEl.appendChild(btn);
+  });
+
+  document.getElementById('q-feedback').className = 'quiz-feedback';
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+}
+
+function selectOption(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const allBtns = document.querySelectorAll('.quiz-option');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('q-feedback');
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    score++;
+    fb.className = 'quiz-feedback correct-fb show';
+    fb.textContent = q.exp;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('correct');
+    fb.className = 'quiz-feedback wrong-fb show';
+    fb.textContent = `❌ Quase! A resposta correta era a opção ${['A','B','C','D'][q.ans]}. ${q.exp}`;
+  }
+
+  document.getElementById('score-display').textContent = `Pontos: ${score}`;
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Próxima →' : 'Ver Resultado';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const result = document.getElementById('quiz-result');
+  result.classList.add('show');
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('result-score').textContent = `${score}/${questions.length}`;
+
+  let stars, label, sub;
+  if (pct >= 90) {
+    stars = '🏆🌟🏆';
+    label = 'Excelente! Você domina o conteúdo!';
+    sub = 'Performance de Scrum Master nato. Parabéns!';
+  } else if (pct >= 70) {
+    stars = '⭐⭐⭐';
+    label = 'Muito bom! Boa base de conhecimento.';
+    sub = 'Revise os pontos que errou e você estará pronto.';
+  } else if (pct >= 50) {
+    stars = '⭐⭐';
+    label = 'Em progresso — continue estudando!';
+    sub = 'Releia as seções sobre Scrum e Kanban com atenção.';
+  } else {
+    stars = '💪';
+    label = 'Ainda há espaço para crescer!';
+    sub = 'Recomendo reler o material completo com calma.';
+  }
+
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('quiz-result').classList.remove('show');
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
